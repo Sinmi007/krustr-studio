@@ -1,4 +1,4 @@
-import { call, fromApp, key, limited, send } from './_lib.js'
+import { call, fromApp, key, limited, send, TEAM_REQUIRED, teamAllowed } from './_lib.js'
 
 /*
  * GET /api/speech-token: a short-lived Azure Speech pass for the app's live sermon transcript. Azure's passes
@@ -9,6 +9,7 @@ import { call, fromApp, key, limited, send } from './_lib.js'
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' }, { Allow: 'GET' })
   if (!fromApp(req)) return send(res, 403, { error: 'This address is for the Krustr Studio app.' })
+  if (!teamAllowed(req)) return send(res, 401, TEAM_REQUIRED)
   // A 2-hour service needs about 15 passes; this leaves room for reconnects.
   if (limited(req, 'speech', 40)) {
     return send(res, 429, { error: 'Too many speech passes from this network. Try again in a few minutes.' }, { 'Retry-After': '120' })

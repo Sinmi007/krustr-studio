@@ -6,6 +6,8 @@
  * forwards arbitrary requests, so the keys can't be used for anything else.
  */
 
+import { createHash, timingSafeEqual } from 'node:crypto'
+
 /** A key from the environment. The .env names from the app work too, so its .env can be pasted into Vercel. */
 export function key(...names) {
   for (const name of names) {
@@ -19,6 +21,23 @@ export function key(...names) {
 
 /** Only the app calls the relay; it says so in this header (with its version). */
 export const fromApp = (req) => /^\d+\.\d+\.\d+/.test(String(req.headers['x-krustr-app'] ?? ''))
+
+/**
+ * The relay's keys are for one church's team. When TEAM_ACCESS_CODE is set (a Vercel environment variable),
+ * Sermon passes and song translation need that code, which the team enters in the app (X-Krustr-Team). Without
+ * the variable the relay stays open, as before.
+ */
+export function teamAllowed(req) {
+  const code = key('TEAM_ACCESS_CODE')
+  if (!code) return true
+  const digest = (s) => createHash('sha256').update(s).digest()
+  return timingSafeEqual(digest(String(req.headers['x-krustr-team'] ?? '').trim()), digest(code))
+}
+
+export const TEAM_REQUIRED = {
+  error: "This needs your team's access code. Enter it in Krustr Studio under Backup → Team access, or add your own key.",
+  needsTeamCode: true
+}
 
 const WINDOW_MS = 10 * 60 * 1000
 const hits = new Map()

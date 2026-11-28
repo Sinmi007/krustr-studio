@@ -1,4 +1,4 @@
-import { call, fromApp, jsonBody, key, limited, pass, send } from './_lib.js'
+import { call, fromApp, jsonBody, key, limited, pass, send, TEAM_REQUIRED, teamAllowed } from './_lib.js'
 
 /*
  * POST /api/translate: machine drafts of worship-song lines into English, with Krustr Studio's own keys.
@@ -33,6 +33,7 @@ const text = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' }, { Allow: 'POST' })
   if (!fromApp(req)) return send(res, 403, { error: 'This address is for the Krustr Studio app.' })
+  if (!teamAllowed(req)) return send(res, 401, TEAM_REQUIRED)
   if (limited(req, 'translate', 80)) {
     return send(res, 429, { error: 'Too many translations from this network. Try again in a few minutes.' }, { 'Retry-After': '120' })
   }
