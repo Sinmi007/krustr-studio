@@ -33,6 +33,7 @@ aren't the app, limits each network's requests, caps request sizes, and never fo
 | `NAIJALLM_KEY` | NaijaLLM |
 | `LANGA_KEY` | Langa |
 | `TRANSLATOR_KEY`, `TRANSLATOR_REGION` | Azure AI Translator (optional) |
+| `GENIUS_ACCESS_TOKEN` | Song following: finds a song that isn't in the library from the lines being sung (a free Genius API client's access token) |
 
 The app's `.env` names (`MAIN_VITE_GEMINI_KEY` and so on) work too, so its `.env` can be pasted into Vercel as
 it is. A service without a key answers "not set up", and the app's backups take over.
